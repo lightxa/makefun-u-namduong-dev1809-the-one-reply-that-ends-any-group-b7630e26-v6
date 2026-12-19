@@ -1,25 +1,24 @@
-"""Write the group chat entry to the output file."""
+"""One reply that ends any group chat entry."""
 
 from pathlib import Path
 
-OUTPUT_DIR = Path("/output")
-OUTPUT_FILE = OUTPUT_DIR / "entry.txt"
-
-# The single line that ends the argument by moving it from typing to talking.
 ENTRY = (
     "Congrats, this chat is now a 9 a.m. calendar invite called "
     "'Say That Live.' Cameras on, attendance mandatory, screenshots banned."
 )
 
 
-def main() -> None:
-    if not 1 <= len(ENTRY) <= 280:
-        raise ValueError(f"Entry length {len(ENTRY)} is out of range")
-    if len(ENTRY.split()) > 25:
-        raise ValueError(f"Entry has {len(ENTRY.split())} words, over the limit")
+def validate(entry: str) -> None:
+    if len(entry.split()) > 25 or len(entry) > 280 or "\n" in entry:
+        raise ValueError("Reply must be one line, at most 25 words and 280 characters")
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    OUTPUT_FILE.write_text(ENTRY + "\n", encoding="utf-8")
+
+def main() -> None:
+    validate(ENTRY)
+    output_dir = Path("/output")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "entry.txt").write_text(ENTRY + "\n", encoding="utf-8")
+    print(len(ENTRY.split()), len(ENTRY))
 
 
 if __name__ == "__main__":
